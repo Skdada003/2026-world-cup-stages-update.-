@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FIFA World Cup 2026 — Group Stage Board</title>
+<style>
+  :root{
+    --bg:#15181a;
+    --bg2:#1d2124;
+    --line:#33383c;
+    --green:#00a651;
+    --green-bright:#3ddc84;
+    --gold:#c9a24b;
+    --gold-bright:#e0bb66;
+    --text:#f0f0f0;
+    --text-dim:#9aa0a5;
+    --win:#1c3a2a;
+    --win-text:#5fd99a;
+    --draw:#3a3322;
+    --draw-text:#d9c277;
+    --loss:#3a2226;
+    --loss-text:#e08a8a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{background:var(--bg);}
+  body{
+    margin:0;
+    background:var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(0,166,81,0.16) 0%, transparent 45%),
+      radial-gradient(circle at 85% 10%, rgba(0,166,81,0.10) 0%, transparent 40%),
+      linear-gradient(180deg, #1a1d1f 0%, #15181a 100%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    padding:28px 16px 60px;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:
+      repeating-linear-gradient(115deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 64px),
+      repeating-linear-gradient(25deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 64px);
+    z-index:0;
+  }
+  .wrap{max-width:1280px;margin:0 auto;position:relative;z-index:1;}
+
+  .header{text-align:center;margin-bottom:28px;}
+  .eyebrow{
+    letter-spacing:.22em;
+    font-size:10px;
+    color:var(--green-bright);
+    text-transform:uppercase;
+    margin-bottom:10px;
+    font-weight:700;
+  }
+  .title{
+    font-size:clamp(28px, 8vw, 46px);
+    font-weight:800;
+    letter-spacing:.02em;
+    margin:0;
+    line-height:1.05;
+  }
+  .title span{color:var(--green-bright);}
+  .subtitle{
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-top:10px;
+  }
+
+  .stagebar{
+    margin-top:20px;
+    display:flex;
+    justify-content:flex-start;
+    gap:6px;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    overflow-x:auto;
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+    padding-bottom:4px;
+  }
+  .stagebar::-webkit-scrollbar{display:none;}
+  .stagebar button{
+    flex:0 0 auto;
+    padding:10px 16px;
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:var(--bg2);
+    color:var(--text-dim);
+    font-family:inherit;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s, color .15s, border-color .15s;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+  .stagebar button:active{transform:scale(0.97);}
+  .stagebar button.active{
+    color:#08130d;
+    background:var(--green-bright);
+    border-color:var(--green-bright);
+    font-weight:800;
+  }
+
+  .asof{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:11px;
+    margin:18px 0 26px;
+    letter-spacing:.02em;
+    line-height:1.5;
+  }
+  .asof b{color:var(--green-bright);}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .placeholder{
+    text-align:center;
+    padding:50px 20px;
+    border:1px dashed var(--line);
+    border-radius:8px;
+    background:var(--bg2);
+    color:var(--text-dim);
+    font-size:13px;
+    letter-spacing:.02em;
+    line-height:1.7;
+  }
+  .placeholder b{color:var(--green-bright);display:block;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+  }
+  @media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:640px){.grid{grid-template-columns:1fr;}}
+
+  .group{
+    background:linear-gradient(165deg, var(--bg2), #17191b);
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+    position:relative;
+  }
+  .group::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background:linear-gradient(90deg, var(--green), transparent 70%);
+  }
+  .group-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:11px 14px 9px;
+    border-bottom:1px solid var(--line);
+    background:rgba(0,166,81,0.07);
+  }
+  .group-head .gname{
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:.1em;
+    color:var(--green-bright);
+  }
+  .group-head .gstatus{
+    font-size:9.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+  }
+
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  thead th{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:9.5px;
+    letter-spacing:.06em;
+    padding:6px 4px 5px;
+    font-weight:600;
+    border-bottom:1px solid var(--line);
+  }
+  thead th.team{text-align:left;padding-left:14px;}
+  tbody td{
+    padding:6px 4px;
+    text-align:center;
+    color:var(--text);
+    border-bottom:1px solid rgba(42,42,42,0.7);
+  }
+  tbody td.team{
+    text-align:left;
+    padding-left:14px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr.qualified td.team{color:var(--gold-bright);}
+  tbody tr.qualified{background:rgba(201,162,75,0.07);}
+  .rank{
+    color:var(--text-dim);
+    font-size:10px;
+    width:16px;
+  }
+  td.pts{font-weight:800;color:var(--green-bright);}
+
+  .fixtures{
+    padding:10px 14px 12px;
+    border-top:1px solid var(--line);
+  }
+  .fixtures .flabel{
+    font-size:9px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-bottom:6px;
+  }
+  .fixture-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:11px;
+    padding:3px 0;
+  }
+  .fixture-row .fteams{color:var(--text);}
+  .fixture-row .fscore{
+    font-weight:800;
+    color:var(--green-bright);
+    min-width:34px;
+    text-align:center;
+  }
+  .fixture-row.upcoming .fscore{
+    color:var(--text-dim);
+    font-weight:400;
+    font-size:10px;
+  }
+
+  .legend{
+    margin-top:36px;
+    text-align:center;
+    font-size:10.5px;
+    color:var(--text-dim);
+    letter-spacing:.04em;
+  }
+  .legend b{color:var(--gold-bright);}
+
+  .footer-note{
+    margin-top:8px;
+    text-align:center;
+    font-size:10px;
+    color:var(--text-dim);
+    opacity:.7;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="eyebrow">FIFA · United States · Mexico · Canada</div>
+    <h1 class="title">WORLD<span>CUP</span> 2026</h1>
+    <div class="subtitle">Official Standings Board · 48 Teams · 12 Groups</div>
+    <div class="stagebar" id="stagebar">
+      <button class="active" data-stage="group">Group Stage</button>
+      <button data-stage="r32">Round of 32</button>
+      <button data-stage="r16">Round of 16</button>
+      <button data-stage="qf">Quarterfinals</button>
+      <button data-stage="sf">Semifinals</button>
+      <button data-stage="final">Final</button>
+    </div>
+  </div>
+
+  <div class="asof" id="asofline">Standings as of <b>Thursday, June 25, 2026</b> — Groups A, B, C, E final · Groups D &amp; F finishing tonight · Groups G–L play their final matchday June 26–27</div>
+
+  <div class="panel active" id="panel-group">
+    <div class="grid" id="groups"></div>
+    <div class="legend"><b>Gold rows</b> = currently inside top 2 (provisional knockout spot) · Top 2 per group plus the 8 best third‑place teams advance to the Round of 32</div>
+    <div class="footer-note">P = Played · W = Win · D = Draw · L = Loss · GD = Goal Difference · Pts = Points</div>
+  </div>
+
+  <div class="panel" id="panel-r32">
+    <div class="placeholder"><b>Round of 32</b>Begins Sunday, June 28, 2026, once all 12 groups finish.<br>Confirmed so far: South Africa vs Canada (Jun 28) · Mexico, Switzerland, Brazil, Morocco, Germany &amp; Ivory Coast through · Groups D, F–L still finalizing matchups.</div>
+  </div>
+  <div class="panel" id="panel-r16">
+    <div class="placeholder"><b>Round of 16</b>Begins Saturday, July 4, 2026.</div>
+  </div>
+  <div class="panel" id="panel-qf">
+    <div class="placeholder"><b>Quarterfinals</b>Begins Thursday, July 9, 2026.</div>
+  </div>
+  <div class="panel" id="panel-sf">
+    <div class="placeholder"><b>Semifinals</b>Tuesday, July 14 &amp; Wednesday, July 15, 2026.</div>
+  </div>
+  <div class="panel" id="panel-final">
+    <div class="placeholder"><b>Final</b>Sunday, July 19, 2026 · MetLife Stadium, East Rutherford, NJ</div>
+  </div>
+
+</div>
+
+<script>
+document.getElementById("stagebar").addEventListener("click", function(e){
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  const stage = btn.dataset.stage;
+
+  this.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.getElementById("panel-" + stage).classList.add("active");
+
+  document.getElementById("asofline").style.display = (stage === "group") ? "" : "none";
+});
+</script>
+
+<script>
+const groups = [
+  {
+    name: "GROUP A",
+    status: "Final",
+    teams: [
+      {t:"Mexico", p:3, w:3, d:0, l:0, gd:6, pts:9},
+      {t:"South Africa", p:3, w:1, d:1, l:1, gd:-1, pts:4},
+      {t:"South Korea", p:3, w:1, d:0, l:2, gd:-1, pts:3},
+      {t:"Czechia", p:3, w:0, d:1, l:2, gd:-4, pts:1},
+    ],
+    played: [
+      {f:"Mexico vs South Africa", s:"2–0"},
+      {f:"South Korea vs Czechia", s:"2–1"},
+      {f:"Czechia vs South Africa", s:"1–1"},
+      {f:"Mexico vs South Korea", s:"1–0"},
+      {f:"Mexico vs Czechia", s:"3–0"},
+      {f:"South Africa vs South Korea", s:"1–0"},
+    ],
+    upcoming: [
+      {f:"R32: South Africa vs Canada", s:"Jun 28"},
+      {f:"R32: Mexico vs TBD (Group C/E/F/H/I 3rd)", s:"Jun 30"},
+    ]
+  },
+  {
+    name: "GROUP B",
+    status: "Final",
+    teams: [
+      {t:"Switzerland", p:3, w:2, d:1, l:0, gd:5, pts:7},
+      {t:"Canada", p:3, w:1, d:1, l:1, gd:3, pts:4},
+      {t:"Bosnia & Herzegovina", p:3, w:1, d:1, l:1, gd:0, pts:4},
+      {t:"Qatar", p:3, w:0, d:1, l:2, gd:-8, pts:1},
+    ],
+    played: [
+      {f:"Canada vs Bosnia & Herzegovina", s:"1–1"},
+      {f:"Switzerland vs Qatar", s:"1–1"},
+      {f:"Switzerland vs Bosnia & Herzegovina", s:"4–1"},
+      {f:"Canada vs Qatar", s:"6–0"},
+      {f:"Switzerland vs Canada", s:"2–1"},
+      {f:"Bosnia & Herzegovina vs Qatar", s:"3–1"},
+    ],
+    upcoming: [
+      {f:"R32: Canada vs South Africa", s:"Jun 28"},
+      {f:"R32: Switzerland vs TBD (3rd-place)", s:"Jul 2"},
+    ]
+  },
+  {
+    name: "GROUP C",
+    status: "Final",
+    teams: [
+      {t:"Brazil", p:3, w:2, d:1, l:0, gd:6, pts:7},
+      {t:"Morocco", p:3, w:2, d:1, l:0, gd:4, pts:7},
+      {t:"Scotland", p:3, w:1, d:0, l:2, gd:-2, pts:3},
+      {t:"Haiti", p:3, w:0, d:0, l:3, gd:-8, pts:0},
+    ],
+    played: [
+      {f:"Brazil vs Morocco", s:"1–1"},
+      {f:"Scotland vs Haiti", s:"1–0"},
+      {f:"Scotland vs Morocco", s:"0–1"},
+      {f:"Brazil vs Haiti", s:"3–0"},
+      {f:"Scotland vs Brazil", s:"0–3"},
+      {f:"Morocco vs Haiti", s:"4–2"},
+    ],
+    upcoming: [
+      {f:"R32: Brazil vs Group F runner-up", s:"Jun 29"},
+      {f:"R32: Morocco vs Group F winner", s:"Jun 29"},
+    ]
+  },
+  {
+    name: "GROUP D",
+    status: "MD3 in progress",
+    teams: [
+      {t:"United States", p:3, w:3, d:0, l:0, gd:8, pts:9},
+      {t:"Australia", p:2, w:1, d:0, l:1, gd:1, pts:3},
+      {t:"Paraguay", p:2, w:1, d:0, l:1, gd:-1, pts:3},
+      {t:"Türkiye", p:3, w:0, d:0, l:3, gd:-8, pts:0},
+    ],
+    played: [
+      {f:"United States vs Paraguay", s:"4–1"},
+      {f:"Australia vs Türkiye", s:"2–0"},
+      {f:"United States vs Australia", s:"2–0"},
+      {f:"Türkiye vs Paraguay", s:"0–1"},
+      {f:"Türkiye vs United States", s:"0–3"},
+    ],
+    upcoming: [
+      {f:"Paraguay vs Australia — live now", s:"Jun 25"},
+    ]
+  },
+  {
+    name: "GROUP E",
+    status: "Final",
+    teams: [
+      {t:"Germany", p:3, w:2, d:0, l:1, gd:6, pts:6},
+      {t:"Ivory Coast", p:3, w:2, d:0, l:1, gd:1, pts:6},
+      {t:"Ecuador", p:3, w:1, d:0, l:2, gd:0, pts:3},
+      {t:"Curaçao", p:3, w:0, d:0, l:3, gd:-7, pts:0},
+    ],
+    played: [
+      {f:"Germany vs Curaçao", s:"7–1"},
+      {f:"Ivory Coast vs Ecuador", s:"1–0"},
+      {f:"Germany vs Ivory Coast", s:"2–1"},
+      {f:"Ecuador vs Curaçao", s:"0–0"},
+      {f:"Curaçao vs Ivory Coast", s:"0–2"},
+      {f:"Ecuador vs Germany", s:"2–1"},
+    ],
+    upcoming: [
+      {f:"R32: Germany vs 3rd-place team", s:"Jun 29"},
+      {f:"R32: Ivory Coast vs Group I runner-up", s:"Jun 30"},
+    ]
+  },
+  {
+    name: "GROUP F",
+    status: "MD3 in progress",
+    teams: [
+      {t:"Netherlands", p:3, w:2, d:1, l:0, gd:6, pts:7},
+      {t:"Japan", p:2, w:1, d:1, l:0, gd:3, pts:4},
+      {t:"Sweden", p:2, w:1, d:0, l:1, gd:0, pts:3},
+      {t:"Tunisia", p:3, w:0, d:0, l:3, gd:-9, pts:0},
+    ],
+    played: [
+      {f:"Netherlands vs Japan", s:"2–2"},
+      {f:"Sweden vs Tunisia", s:"5–1"},
+      {f:"Netherlands vs Sweden", s:"5–1"},
+      {f:"Japan vs Tunisia", s:"4–0"},
+      {f:"Netherlands vs Tunisia", s:"3–1"},
+    ],
+    upcoming: [
+      {f:"Japan vs Sweden — live now", s:"Jun 25"},
+    ]
+  },
+  {
+    name: "GROUP G",
+    status: "MD2 in progress",
+    teams: [
+      {t:"Belgium", p:1, w:0, d:1, l:0, gd:0, pts:1},
+      {t:"Egypt", p:1, w:0, d:1, l:0, gd:0, pts:1},
+      {t:"Iran", p:1, w:0, d:1, l:0, gd:0, pts:1},
+      {t:"New Zealand", p:1, w:0, d:1, l:0, gd:0, pts:1},
+    ],
+    played: [
+      {f:"Belgium vs Egypt", s:"1–1"},
+      {f:"Iran vs New Zealand", s:"2–2"},
+    ],
+    upcoming: [
+      {f:"New Zealand vs Egypt", s:"Jun 26"},
+      {f:"Belgium vs Iran", s:"Jun 26"},
+    ]
+  },
+  {
+    name: "GROUP H",
+    status: "MD2 in progress",
+    teams: [
+      {t:"Spain", p:1, w:0, d:1, l:0, gd:0, pts:1},
+      {t:"Cape Verde", p:1, w:0, d:1, l:0, gd:0, pts:1},
+      {t:"Saudi Arabia", p:1, w:0, d:1, l:0, gd:0, pts:1},
+      {t:"Uruguay", p:1, w:0, d:1, l:0, gd:0, pts:1},
+    ],
+    played: [
+      {f:"Spain vs Cape Verde", s:"0–0"},
+      {f:"Saudi Arabia vs Uruguay", s:"1–1"},
+    ],
+    upcoming: [
+      {f:"Uruguay vs Spain", s:"Jun 26"},
+      {f:"Cape Verde vs Saudi Arabia", s:"Jun 26"},
+    ]
+  },
+  {
+    name: "GROUP I",
+    status: "MD3 Jun 26",
+    teams: [
+      {t:"France", p:2, w:2, d:0, l:0, gd:5, pts:6},
+      {t:"Norway", p:2, w:2, d:0, l:0, gd:4, pts:6},
+      {t:"Senegal", p:2, w:0, d:0, l:2, gd:-3, pts:0},
+      {t:"Iraq", p:2, w:0, d:0, l:2, gd:-6, pts:0},
+    ],
+    played: [
+      {f:"France vs Senegal", s:"3–1"},
+      {f:"Iraq vs Norway", s:"1–4"},
+      {f:"France vs Iraq", s:"3–0"},
+      {f:"Norway vs Senegal", s:"3–2"},
+    ],
+    upcoming: [
+      {f:"Norway vs France", s:"Jun 26"},
+      {f:"Senegal vs Iraq", s:"Jun 26"},
+    ]
+  },
+  {
+    name: "GROUP J",
+    status: "MD3 Jun 27",
+    teams: [
+      {t:"Argentina", p:2, w:2, d:0, l:0, gd:5, pts:6},
+      {t:"Algeria", p:2, w:1, d:0, l:1, gd:-1, pts:3},
+      {t:"Austria", p:2, w:1, d:0, l:1, gd:1, pts:3},
+      {t:"Jordan", p:2, w:0, d:0, l:2, gd:-5, pts:0},
+    ],
+    played: [
+      {f:"Argentina vs Algeria", s:"3–0"},
+      {f:"Austria vs Jordan", s:"3–1"},
+      {f:"Argentina vs Austria", s:"2–0"},
+      {f:"Jordan vs Algeria", s:"1–2"},
+    ],
+    upcoming: [
+      {f:"Algeria vs Austria", s:"Jun 27"},
+      {f:"Jordan vs Argentina", s:"Jun 27"},
+    ]
+  },
+  {
+    name: "GROUP K",
+    status: "MD3 Jun 27",
+    teams: [
+      {t:"Portugal", p:2, w:1, d:1, l:0, gd:5, pts:4},
+      {t:"Colombia", p:2, w:2, d:0, l:0, gd:3, pts:6},
+      {t:"DR Congo", p:2, w:0, d:1, l:1, gd:-1, pts:1},
+      {t:"Uzbekistan", p:2, w:0, d:0, l:2, gd:-7, pts:0},
+    ],
+    played: [
+      {f:"Portugal vs DR Congo", s:"1–1"},
+      {f:"Uzbekistan vs Colombia", s:"1–3"},
+      {f:"Portugal vs Uzbekistan", s:"5–0"},
+      {f:"Colombia vs DR Congo", s:"1–0"},
+    ],
+    upcoming: [
+      {f:"Colombia vs Portugal", s:"Jun 27"},
+      {f:"DR Congo vs Uzbekistan", s:"Jun 27"},
+    ]
+  },
+  {
+    name: "GROUP L",
+    status: "MD3 Jun 27",
+    teams: [
+      {t:"Croatia", p:2, w:1, d:1, l:0, gd:1, pts:4},
+      {t:"England", p:2, w:0, d:2, l:0, gd:0, pts:2},
+      {t:"Ghana", p:2, w:0, d:2, l:0, gd:0, pts:2},
+      {t:"Panama", p:2, w:0, d:1, l:1, gd:-1, pts:1},
+    ],
+    played: [
+      {f:"England vs Croatia", s:"0–0"},
+      {f:"Ghana vs Panama", s:"1–1"},
+      {f:"England vs Ghana", s:"0–0"},
+      {f:"Panama vs Croatia", s:"0–1"},
+    ],
+    upcoming: [
+      {f:"Panama vs England", s:"Jun 27"},
+      {f:"Croatia vs Ghana", s:"Jun 27"},
+    ]
+  },
+];
+
+const grid = document.getElementById("groups");
+
+groups.forEach(g => {
+  const sorted = [...g.teams]; // already entered in current standings order
+  let rows = "";
+  sorted.forEach((team, i) => {
+    const qualClass = i < 2 ? "qualified" : "";
+    rows += `<tr class="${qualClass}">
+      <td class="rank">${i+1}</td>
+      <td class="team">${team.t}</td>
+      <td>${team.p}</td>
+      <td>${team.w}</td>
+      <td>${team.d}</td>
+      <td>${team.l}</td>
+      <td>${team.gd > 0 ? "+"+team.gd : team.gd}</td>
+      <td class="pts">${team.pts}</td>
+    </tr>`;
+  });
+
+  let playedHtml = "";
+  g.played.forEach(m => {
+    playedHtml += `<div class="fixture-row"><span class="fteams">${m.f}</span><span class="fscore">${m.s}</span></div>`;
+  });
+
+  let upcomingHtml = "";
+  g.upcoming.forEach(m => {
+    upcomingHtml += `<div class="fixture-row upcoming"><span class="fteams">${m.f}</span><span class="fscore">${m.s}</span></div>`;
+  });
+
+  const card = document.createElement("div");
+  card.className = "group";
+  card.innerHTML = `
+    <div class="group-head">
+      <div class="gname">${g.name}</div>
+      <div class="gstatus">${g.status}</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th class="team">Team</th>
+          <th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="fixtures">
+      <div class="flabel">Results so far</div>
+      ${playedHtml}
+      <div class="flabel" style="margin-top:8px;">Next up</div>
+      ${upcomingHtml}
+    </div>
+  `;
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
