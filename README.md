@@ -1,0 +1,3 @@
+World Cup 2026 Group Stage Board
+A single-page, mobile-first standings board for the 2026 FIFA World Cup group stage, built with vanilla HTML, CSS, and JavaScript and styled after the tournament's official branding. It displays live standings for all 12 groups with points, goal difference, results, and upcoming fixtures, plus tappable navigation between the group stage and each knockout round.
+The project has no build step or dependencies — it's a single self-contained HTML file that can be opened directly in a browser or deployed as a static page. Standings data is embedded inline as a JavaScript array, making scores easy to update by editing one object per group.
